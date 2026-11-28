@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smile Clinic — демосайт стоматології</title>
+<title>AVENT Studio — розробка сайтів для бізнесу</title>
+<link rel="icon" href="../../brand/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../../brand/favicon.ico"><link rel="apple-touch-icon" href="../../brand/apple-touch-icon.png"><link rel="manifest" href="../../brand/site.webmanifest">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-  :root { --bg:#ffffff; --soft:#f0f6f8; --ink:#0d2633; --muted:#587080; --teal:#0e8a8c; --teal-d:#0a6d6f; --line:#dbe7ed; --font:"Manrope", system-ui, sans-serif; }
+  :root { --bg:#ffffff; --soft:#f0f6f8; --ink:#0d2633; --muted:#587080; --teal:#087377; --teal-d:#0a6d6f; --line:#dbe7ed; --font:"Manrope", system-ui, sans-serif; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); line-height:1.6; }
   img { display:block; max-width:100%; }
@@ -89,6 +90,7 @@
   }
   @media (max-width: 520px) { .wrap { width:calc(100% - 32px); } header .btn { display:none; } }
 </style>
+<script type="application/ld+json" id="studio-schema"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -102,12 +104,12 @@
   <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></symbol>
   <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
 </svg>
-<div class="demo-bar">Демопроєкт студії YOUR STUDIO · ціни та лікарі вигадані, заявка нікуди не надсилається · <a href="../../cases/dental.html" target="_top">Про кейс</a></div>
+<div class="demo-bar">Демопроєкт студії AVENT Studio · ціни та лікарі вигадані, заявка нікуди не надсилається · <a href="../../cases/dental.html" target="_top">Про кейс</a></div>
 <header>
   <div class="wrap">
     <div class="logo"><i><svg class="svg" style="width:20px;height:20px"><use href="#tooth"/></svg></i>Smile Clinic</div>
     <nav><a href="#services">Послуги</a><a href="#calc">Вартість</a><a href="#doctors">Лікарі</a><a href="#book">Запис</a></nav>
-    <a class="tel" href="#book">+38 (000) 000-00-00</a>
+
     <a href="#book" class="btn">Записатися</a>
   </div>
 </header>
@@ -192,7 +194,7 @@
   </div>
 </section>
 
-<footer><div class="wrap">© Smile Clinic — демонстраційний сайт. Розроблено YOUR STUDIO. Фото: Unsplash.</div></footer>
+<footer><div class="wrap">© Smile Clinic — демонстраційний сайт. Розроблено AVENT Studio. Фото: Unsplash.</div></footer>
 
 <script>
 const PROC = [
@@ -220,12 +222,14 @@ function calc() {
 opts.addEventListener("input", calc);
 
 const f = document.getElementById("book-form");
-f.date.min = new Date().toISOString().slice(0,10);
+const today = new Date();
+f.date.min = [today.getFullYear(), String(today.getMonth()+1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
 f.addEventListener("submit", e => {
   e.preventDefault();
   const name = f.name.value.trim(), phone = f.phone.value.replace(/\D/g, "");
   if (!name || phone.length < 10) { document.getElementById("berr").textContent = "Вкажіть ім'я та коректний номер телефону."; return; }
-  const d = f.date.value ? new Date(f.date.value).toLocaleDateString("uk-UA", { day:"numeric", month:"long" }) : "найближчий вільний день";
+  if (f.date.value && !f.date.validity.valid) { document.getElementById("berr").textContent = "Оберіть сьогоднішню або майбутню дату."; return; }
+  const d = f.date.value ? new Date(f.date.value + "T12:00:00").toLocaleDateString("uk-UA", { day:"numeric", month:"long" }) : "найближчий вільний день";
   const area = document.getElementById("book-area");
   area.innerHTML = `<div class="ok"><h3 style="margin-top:0">Заявку прийнято</h3><p></p>
     <p style="color:var(--muted);font-size:14px">Демонстрація: у реальному проєкті заявка надходить адміністратору в CRM або Telegram, і він передзвонює для підтвердження.</p></div>`;

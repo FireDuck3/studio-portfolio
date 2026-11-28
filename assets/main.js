@@ -1,12 +1,3 @@
-/* ==== НАЛАШТУВАННЯ ====
-   Заявки з квізу надсилаються на пошту через FormSubmit (formsubmit.co) — без сервера й реєстрації.
-   Перша заявка надсилає на CONTACT_EMAIL лист «Activate Form»: після підтвердження заявки
-   приходять на пошту. Після активації FormSubmit дає секретний код — його можна вставити
-   замість адреси в FORM_ENDPOINT, щоб пошта не світилась у коді.
-   Якщо FORM_ENDPOINT порожній — форма відкриває поштовий клієнт із готовим листом. */
-const CONTACT_EMAIL = "danilo.formos@gmail.com";
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
-
 /* Аналітика: підключіть GA4 або Plausible — події підуть туди. */
 function track(name, data = {}) {
   if (window.gtag) window.gtag("event", name, data);
@@ -36,10 +27,14 @@ function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
   menuBtn.setAttribute("aria-expanded", open);
   menuBtn.setAttribute("aria-label", open ? "Закрити меню" : "Відкрити меню");
+  for (const region of document.querySelectorAll("header, main, footer, .skip")) region.inert = open;
+  if (!open && menuPanel.contains(document.activeElement)) menuBtn.focus();
+  menuPanel.inert = !open;
   menuPanel.setAttribute("aria-hidden", !open);
   if (open) menuPanel.querySelector("a")?.focus();
 }
 if (menuBtn && menuPanel) {
+  menuPanel.inert = true;
   menuBtn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
   menuPanel.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
   document.addEventListener("keydown", (e) => {
@@ -51,7 +46,6 @@ if (menuBtn && menuPanel) {
 document.querySelectorAll("[data-acc]").forEach((acc) => {
   const items = [...acc.querySelectorAll(".acc-item")];
   const media = [...(acc.closest(".features-grid")?.querySelectorAll(".features-media .shot") || [])];
-  let timer;
   function open(n) {
     items.forEach((it, k) => {
       it.classList.toggle("on", k === n);
@@ -59,18 +53,89 @@ document.querySelectorAll("[data-acc]").forEach((acc) => {
     });
     media.forEach((m, k) => m.classList.toggle("on", k === n));
   }
-  function auto() {
-    clearInterval(timer);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    timer = setInterval(() => {
-      const cur = items.findIndex((it) => it.classList.contains("on"));
-      open((cur + 1) % items.length);
-    }, 6000);
-  }
-  items.forEach((it, k) => it.querySelector(".acc-btn").addEventListener("click", () => { open(k); clearInterval(timer); }));
-  // автоперемикання лише коли блок на екрані
-  new IntersectionObserver(([e]) => (e.isIntersecting ? auto() : clearInterval(timer)), { threshold: 0.4 }).observe(acc);
+  items.forEach((item, index) => {
+    item.querySelector(".acc-btn").addEventListener("click", () => open(index));
+  });
 });
+
+/* Обидві форми використовують одну перевірку і один транспорт. */
+const quick = document.querySelector("#quick");
+const brief = document.querySelector(".brief");
+const done = document.querySelector("#quiz-done");
+const packageNames = { landing: "Лендинг", services: "Сайт послуг", shop: "Індивідуальний", unknown: "Потрібна консультація" };
+const packageKey = new URLSearchParams(location.search).get("type");
+const selectedPackage = Object.hasOwn(packageNames, packageKey) ? packageNames[packageKey] : "";
+
+function contactProblem(form) {
+  const { name, contact } = form.elements;
+  if (!name.value.trim()) return [name, "Вкажіть, як до вас звертатися."];
+  const value = contact.value.trim();
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+  const telegram = /^(?:@|https?:\/\/t\.me\/)[a-z0-9_]{5,32}\/?$/i;
+  const phone = /^\+?[\d ().-]+$/;
+  if (!email.test(value) && !telegram.test(value) && !(phone.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, "")))) {
+    return [contact, "Введіть email, номер телефону або Telegram у форматі @username."];
+  }
+  return null;
+}
+
+async function sendLead(form, label, extra) {
+  if (document.querySelector("form[aria-busy=true]") || form.elements._honey.value) return;
+  const error = form.querySelector(".quiz-error");
+  const problem = contactProblem(form);
+  if (problem) {
+    error.textContent = problem[1];
+    problem[0].focus();
+    return;
+  }
+  const previous = label.textContent;
+  form.setAttribute("aria-busy", "true");
+  const controls = [...document.querySelectorAll("#quick button, #quiz button")];
+  const disabled = controls.map(control => control.disabled);
+  controls.forEach(control => { control.disabled = true; });
+  label.textContent = "Надсилаємо…";
+  error.textContent = "";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(form.dataset.endpoint, {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        "Ім’я": form.elements.name.value.trim(), "Контакт": form.elements.contact.value.trim(),
+        "Коментар": form.elements.comment.value.trim(), ...extra,
+        _subject: "Запит на консультацію з портфоліо", _template: "table", _honey: ""
+      })
+    });
+    const result = await response.json();
+    if (!response.ok || ![true, "true"].includes(result.success) || /activat/i.test(result.message || "")) throw new Error("unconfirmed");
+    quick.hidden = brief.hidden = true;
+    done.classList.remove("hidden");
+    done.querySelector("[data-done-text]").textContent = "Сервіс прийняв заявку. Для узгодження зустрічі скористаємося вказаним контактом.";
+    done.focus();
+    track("lead_submit", { form: form.id });
+  } catch {
+    error.textContent = "Надсилання не підтверджено. Ваші дані залишилися у формі. Спробуйте ще раз або напишіть у Telegram чи на пошту студії.";
+  } finally {
+    clearTimeout(timer);
+    form.removeAttribute("aria-busy");
+    controls.forEach((control, i) => { control.disabled = disabled[i]; });
+    label.textContent = previous;
+  }
+}
+if (quick) {
+  quick.querySelector("[type=submit]").disabled = false;
+  if (selectedPackage) {
+    const summary = document.createElement("p");
+    summary.textContent = "Обраний пакет — " + selectedPackage;
+    quick.prepend(summary);
+  }
+  quick.addEventListener("submit", event => {
+    event.preventDefault();
+    const submit = quick.querySelector("[type=submit]");
+    sendLead(quick, submit, selectedPackage ? { "Тип сайту": selectedPackage } : {});
+  });
+}
 
 /* Квіз */
 const quiz = document.querySelector("#quiz");
@@ -82,7 +147,7 @@ if (quiz) {
   const next = quiz.querySelector("[data-next]");
   const nextLabel = quiz.querySelector("[data-next-label]");
   const err = quiz.querySelector(".quiz-error");
-  const done = document.querySelector("#quiz-done");
+
   let i = 0;
 
   // Персональне посилання: ?type=landing | services | shop
@@ -111,6 +176,7 @@ if (quiz) {
   }
   quiz.addEventListener("input", () => { err.textContent = ""; refresh(); });
   quiz.addEventListener("change", refresh);
+  quiz.addEventListener("submit", event => { event.preventDefault(); if (!next.disabled) next.click(); });
   back.addEventListener("click", () => { i--; render(); });
 
   next.addEventListener("click", async () => {
@@ -119,53 +185,9 @@ if (quiz) {
     if (i < steps.length - 1) { i++; render(); steps[i].querySelector("input")?.focus(); return; }
 
     const fd = new FormData(quiz);
-    const TYPES = { landing: "Лендинг", services: "Сайт послуг", shop: "Інтернет-магазин", unknown: "Ще не знає — потрібна консультація" };
-    const data = {
-      type: TYPES[fd.get("type")] || fd.get("type"), features: fd.getAll("features").join(", "), when: fd.get("when"),
-      name: fd.get("name").trim(), contact: fd.get("contact").trim(), comment: (fd.get("comment") || "").trim(), source: location.href,
-    };
-    // Пастка для ботів: людина це поле не бачить і не заповнює
-    if (fd.get("_honey")) return;
-    next.disabled = true;
-    nextLabel.textContent = "Надсилаємо…";
-    const doneText = done.querySelector("[data-done-text]");
-    try {
-      if (FORM_ENDPOINT) {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            "Ім'я": data.name,
-            "Контакт": data.contact,
-            "Тип сайту": data.type,
-            "Функції": data.features,
-            "Запуск": data.when,
-            "Коментар": data.comment || "—",
-            "Сторінка": data.source,
-            _subject: `Нова заявка з сайту: ${data.name} — ${data.type}`,
-            _template: "table",
-            _captcha: "false",
-            _honey: "",
-          }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || !(json.success === true || json.success === "true")) throw new Error(json.message || res.status);
-        doneText.textContent = "Заявку отримано. Ми напишемо вам протягом одного робочого дня, щоб узгодити час консультації.";
-      } else {
-        const body = `Тип сайту: ${data.type}\nФункції: ${data.features}\nЗапуск: ${data.when}\nІм'я: ${data.name}\nКонтакт: ${data.contact}\nКоментар: ${data.comment}`;
-        location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Заявка з сайту")}&body=${encodeURIComponent(body)}`;
-        doneText.textContent = "Ми відкрили ваш поштовий клієнт із готовим листом — залишилось натиснути «Надіслати». Якщо лист не відкрився, напишіть нам у Telegram.";
-      }
-      track("lead_submit", { type: data.type });
-      quiz.classList.add("hidden");
-      done.classList.remove("hidden");
-      done.focus();
-    } catch (ex) {
-      console.warn("Form submit failed:", ex);
-      err.innerHTML = `Не вдалося надіслати заявку. Спробуйте ще раз або напишіть нам у <a href="https://t.me/Nice_sh0t" target="_blank" rel="noopener">Telegram</a> чи на <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.`;
-      next.disabled = false;
-      nextLabel.textContent = "Надіслати заявку";
-    }
+    await sendLead(quiz, nextLabel, {
+      "Тип сайту": packageNames[fd.get("type")], "Функції": fd.getAll("features").join(", "), "Запуск": fd.get("when")
+    });
   });
   render();
 }

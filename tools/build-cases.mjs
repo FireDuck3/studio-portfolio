@@ -1,17 +1,20 @@
 // Генерує сторінки кейсів у папці /cases з даних нижче.
 // Додати новий кейс: допишіть об'єкт у CASES, покладіть скріншоти в assets/shots/
 // (<slug>-desktop.webp і <slug>-mobile.webp) і запустіть:  node tools/build-cases.mjs
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = "https://studio-portfolio-xwlc.onrender.com"; // замініть на свій домен
-const V = "11"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
+const config = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
+const SITE = new URL(config.siteUrl).origin;
+const V = "13"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
 
 const CASES = [
   {
     slug: "barber",
+    benefit: "Відвідувач сам знаходить ціну, обирає послугу, майстра та час. Після підключення запису адміністратор зможе отримувати ці дані в одному повідомленні.",
+    walkthrough: "Вибір послуги, майстра й часу",
     title: "Barber Concept",
     name: "barber concept",
     word: "barber",
@@ -44,6 +47,8 @@ const CASES = [
   },
   {
     slug: "coffee",
+    benefit: "Гість формує кошик до приходу в заклад. Після підключення приймання замовлень бариста зможе планувати видачу за вибраним часом.",
+    walkthrough: "Вибір напою та зміна кількості в кошику",
     title: "Coffee Point",
     name: "coffee point",
     word: "coffee",
@@ -75,6 +80,8 @@ const CASES = [
   },
   {
     slug: "dental",
+    benefit: "Пацієнт приходить до розмови з орієнтиром вартості й переліком потрібних процедур. Адміністратор може почати з уточнення запиту.",
+    walkthrough: "Розрахунок суми за вибраними процедурами",
     title: "Smile Clinic",
     name: "smile clinic",
     word: "smile",
@@ -119,13 +126,15 @@ function page(c) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(c.title)} — кейс | YOUR STUDIO</title>
+  <title>${esc(c.title)} — кейс | AVENT Studio</title>
   <meta name="description" content="${esc(c.lead)}">
   <link rel="canonical" href="${SITE}/cases/${c.slug}.html">
-  <meta property="og:title" content="${esc(c.title)} — кейс YOUR STUDIO">
+  <meta property="og:title" content="${esc(c.title)} — кейс AVENT Studio">
   <meta property="og:description" content="${esc(c.lead)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${SITE}/cases/${c.slug}.html">
   <meta property="og:image" content="${SITE}/assets/shots/${c.slug}-desktop.webp">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23111'/><circle cx='14' cy='16' r='6' fill='%23ffd21f'/><circle cx='21' cy='16' r='2.5' fill='white'/></svg>">
+  <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../brand/favicon.ico"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png"><link rel="manifest" href="../brand/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
@@ -140,11 +149,11 @@ function page(c) {
 
 <header class="site-header">
   <div class="container">
-    <a href="../index.html" class="brand" aria-label="YOUR STUDIO — на головну">
-      <span class="brand-logo"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Your<br>Studio</span></span>
+    <a href="../index.html" class="brand" aria-label="AVENT Studio — на головну">
+      <img class="avent-logo" src="../brand/logo-black.svg" alt="AVENT Studio">
       <span class="brand-sub">Вебстудія<br>для малого<br>бізнесу</span>
     </a>
-    <div class="header-right">
+    <div class="header-right"><!-- phone:start --><!-- phone:end -->
       <a href="${contact}" class="header-link" data-track="cta_case_header">Хочу такий сайт</a>
       <span class="menu-spacer" aria-hidden="true"></span>
     </div>
@@ -153,7 +162,7 @@ function page(c) {
 
 <button class="menu-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Відкрити меню"><span></span></button>
 <div class="menu-panel" id="menu-panel" aria-hidden="true">
-  <nav aria-label="Головне меню">
+  <nav aria-label="Головне меню"><img class="avent-logo" src="../brand/logo-white.svg" alt="AVENT Studio">
     <ol>
       <li><a href="../index.html#works">Роботи</a></li>
       <li><a href="../index.html#services">Послуги та ціни</a></li>
@@ -162,9 +171,9 @@ function page(c) {
       <li><a href="../index.html#contact">Контакти</a></li>
     </ol>
   </nav>
-  <div class="menu-contacts">
-    <div><small>Telegram</small><a href="https://t.me/Nice_sh0t" target="_blank" rel="noopener">@Nice_sh0t</a></div>
-    <div><small>Email</small><a href="mailto:danilo.formos@gmail.com">danilo.formos@gmail.com</a></div>
+  <div class="menu-contacts"><!-- phone:start --><!-- phone:end -->
+    <div><small>Telegram</small><a data-channel="telegram" href="https://t.me/avent_stydio" target="_blank" rel="noopener">@avent_stydio</a></div>
+    <div><small>Email</small><a data-channel="email" href="mailto:danilo.formos@gmail.com">danilo.formos@gmail.com</a></div>
     <div><small>Графік</small>Пн–Пт, 10:00–19:00</div>
   </div>
 </div>
@@ -193,7 +202,7 @@ function page(c) {
     <span class="word" aria-hidden="true">${esc(c.word)}</span>
     <div class="browser">
       <div class="browser-bar"><i></i><i></i><i></i><span>${c.slug}.demo — інтерактивне прев'ю, можна гортати й натискати</span></div>
-      <div class="frame"><iframe src="${demo}" width="1280" height="720" loading="eager" title="Демосайт ${esc(c.title)}"></iframe></div>
+      <div class="frame"><iframe src="${demo}" width="1280" height="720" loading="lazy" title="Демосайт ${esc(c.title)}"></iframe></div>
     </div>
   </div>
 
@@ -212,7 +221,8 @@ function page(c) {
 
     <section class="case-sec">
       <h2><span class="h-pre">02</span><span class="h-main">рішення</span></h2>
-      <div class="body"><p>${esc(c.solution)}</p></div>
+      <div class="body"><p>${esc(c.solution)}</p>
+        <figure class="walkthrough"><video controls playsinline preload="none" poster="../assets/shots/${c.slug}-desktop.webp" aria-label="${esc(c.walkthrough)}"><source src="../assets/video/${c.slug}.webm" type="video/webm"></video><figcaption>Запис із демосайту · ${esc(c.walkthrough)}</figcaption></figure></div>
     </section>
 
     <section class="case-sec">
@@ -248,7 +258,7 @@ ${c.process.map(([t, d], k) => `          <div><small>0${k + 1}</small><b>${esc(
 
     <section class="case-sec">
       <h2><span class="h-pre">06</span><span class="h-main">результат</span></h2>
-      <div class="body"><p class="result-note">Це демонстраційний проєкт, тому бізнес-показників (кількість заявок, конверсія) тут немає. Для реальних замовлень ми публікуємо результати лише з дозволу клієнта.</p></div>
+      <div class="body"><p class="result-note">${esc(c.benefit)}</p><p class="note">Демонстраційна концепція. Комерційні результати не вимірювалися.</p></div>
     </section>
   </div>
 
@@ -279,10 +289,11 @@ ${others.map((o) => `        <article class="work">
 
 <footer class="site-footer dark-block">
   <div class="container">
-    <div class="wordmark" aria-hidden="true"><span>YOUR</span><i></i><span>STUDIO</span></div>
+    <div class="avent-footer"><img src="../brand/logo-white.svg" alt="AVENT Studio"><p>Створюємо сайти. Розвиваємо бізнес.</p></div>
     <div class="footer-bottom" style="border-top:0">
-      <span>© <span data-year></span> YOUR STUDIO</span>
-      <span><a href="https://t.me/Nice_sh0t" target="_blank" rel="noopener">Telegram</a> · <a href="mailto:danilo.formos@gmail.com">danilo.formos@gmail.com</a></span>
+      <span><!-- contact-details:start --><!-- contact-details:end --></span>
+      <span>© <span data-year></span> AVENT Studio</span>
+      <span><a data-channel="telegram" href="https://t.me/avent_stydio" target="_blank" rel="noopener">Telegram</a> · <a data-channel="email" href="mailto:danilo.formos@gmail.com">danilo.formos@gmail.com</a></span>
     </div>
   </div>
 </footer>
@@ -292,8 +303,38 @@ ${others.map((o) => `        <article class="work">
 `;
 }
 
+function applySettings(html) {
+  const email = 'mailto:' + config.publicEmail;
+  const telegram = 'https://t.me/' + config.telegram;
+  const channels = { email, telegram, contract: config.contractUrl || email + '?subject=' + encodeURIComponent('Зразок договору') };
+  const details = [];
+  if (config.phone) details.push('<a href="tel:' + esc(config.phone.replace(/[^+\d]/g, '')) + '">' + esc(config.phone) + '</a>');
+  if (config.legalDetails) details.push(esc(config.legalDetails));
+  const policy = config.privacyUrl ? '<a href="' + esc(config.privacyUrl) + '">Політика конфіденційності</a>' : '';
+  if (policy) details.push(policy);
+  return html
+    .replace(/<!-- phone:start -->[\s\S]*?<!-- phone:end -->/g, '<!-- phone:start -->' + (config.phone ? details[0] : '') + '<!-- phone:end -->')
+    .replace(/(<script type="application\/ld\+json" id="studio-schema">).*?(<\/script>)/g, (_, start, end) => start + JSON.stringify({"@context":"https://schema.org","@type":"Organization",name:config.brand,url:SITE,telephone:config.phone,email:config.publicEmail,logo:SITE+"/brand/logo-black.svg",sameAs:[telegram]}) + end)
+    .replace(/data-channel="(email|telegram|contract)" href="[^"]*"([^>]*)>([^<]*)<\/a>/g, (_, channel, attrs, label) => {
+      if (channel === 'email' && label.includes('@')) label = esc(config.publicEmail);
+      if (channel === 'telegram' && label.includes('@')) label = label.replace(/@[\w]+/, '@' + esc(config.telegram));
+      return 'data-channel="' + channel + '" href="' + esc(channels[channel]) + '"' + attrs + '>' + label + '</a>';
+    })
+    .replace(/<!-- contact-details:start -->[\s\S]*?<!-- contact-details:end -->/g, '<!-- contact-details:start -->' + details.join(' · ') + '<!-- contact-details:end -->')
+    .replace(/<span data-policy>[\s\S]*?<\/span>/g, '<span data-policy>' + policy + '</span>')
+    .replace(/id="(quick|quiz)"(?: data-endpoint="[^"]*")?/g, (_, id) => 'id="' + id + '" data-endpoint="' + esc(config.leadEndpoint) + '"');
+}
+
+const homePath = join(ROOT, 'index.html');
+const home = applySettings(readFileSync(homePath, 'utf8'))
+  .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")https?:\/\/[^/"]+/g, '$1' + SITE)
+  .replace(/(<meta property="og:image" content=")https?:\/\/[^/"]+/g, '$1' + SITE);
+writeFileSync(homePath, home);
+writeFileSync(join(ROOT, 'robots.txt'), 'User-agent: *\nDisallow: /demos/\nSitemap: ' + SITE + '/sitemap.xml\n');
+
+
 mkdirSync(join(ROOT, "cases"), { recursive: true });
-CASES.forEach((c) => writeFileSync(join(ROOT, "cases", `${c.slug}.html`), page(c)));
+CASES.forEach((c) => writeFileSync(join(ROOT, "cases", `${c.slug}.html`), applySettings(page(c))));
 
 // sitemap.xml
 const urls = ["/", ...CASES.map((c) => `/cases/${c.slug}.html`)];
