@@ -158,7 +158,6 @@ function page(c) {
       <li><a href="../index.html#works">Роботи</a></li>
       <li><a href="../index.html#services">Послуги та ціни</a></li>
       <li><a href="../index.html#process">Як ми працюємо</a></li>
-      <li><a href="../index.html#team">Команда</a></li>
       <li><a href="../index.html#faq">Питання</a></li>
       <li><a href="../index.html#contact">Контакти</a></li>
     </ol>
