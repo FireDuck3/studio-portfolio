@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
 const SITE = new URL(config.siteUrl).origin;
-const V = "15"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
+const V = "16"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
 
 const CASES = [
   {
@@ -315,6 +315,7 @@ ${others.map((o) => `        <article>
         <div><h4 class="mono">Сайт</h4><ul><li><a href="../index.html#works">Роботи</a></li><li><a href="../index.html#services">Послуги й ціни</a></li><li><a href="../index.html#process">Процес</a></li><li><a href="../index.html#terms">Умови</a></li><li><a href="../index.html#faq">Питання</a></li></ul></div>
       </div>
     </div>
+    <div class="footer-word" aria-hidden="true"><img src="../brand/logo-white.svg" alt="" width="420" height="113" loading="lazy"></div>
     <div class="footer-bottom mono">
       <span>© <span data-year></span> AVENT Studio · Вінниця</span>
       <span><!-- contact-details:start --><!-- contact-details:end --></span>
