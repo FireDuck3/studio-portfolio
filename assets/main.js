@@ -221,3 +221,123 @@ if (quiz) {
 }
 
 document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+
+/* =========================================================
+   Анімації: поява блоків під час прокрутки, лінія прогресу,
+   шапка, що ховається, легкий паралакс і «магнітні» кнопки.
+   Без JavaScript або з prefers-reduced-motion усе видно одразу.
+   ========================================================= */
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const root = document.documentElement;
+
+  /* Лінія прогресу прокрутки */
+  const bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.append(bar);
+
+  if (reduce || !("IntersectionObserver" in window)) {
+    const onScroll = () => root.style.setProperty("--sp", Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4));
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return;
+  }
+  root.classList.add("motion");
+
+  /* Поява блоків: [селектор, тип]. Сусіди однієї групи з'являються по черзі. */
+  const groups = [
+    [".sec-head .eyebrow, .niche-copy .eyebrow, .studio-head .eyebrow, .faq-head .eyebrow, .contact-intro .eyebrow", "rv"],
+    [".sec-title, .manifesto", "rv-title"],
+    [".sec-head .sec-note, .niche-copy .lead, .niche-copy .actions, .niche-copy .small, .faq-head .muted, .contact-intro .lead", "rv"],
+    [".case-plate", "rv-plate"],
+    [".case-info, .niche-side, .niche-list li, .demo-steps li, .plan, .included .label, .included li, .extras",
+     "rv"],
+    [".steps li, .guarantees > div, .risk, .principles li, .studio-about, .studio-team h3, .team li, .studio-support, .stack", "rv"],
+    [".faq-list details, .channels > div, .next-steps, .contact-forms > *, .footer-brand, .footer-cols > div", "rv"],
+    [".case-sec, .facts > div, .stage, .mobile-stage, .cta-band .container > *, .next-grid article", "rv"]
+  ];
+  const seen = new Set();
+  const items = [];
+  for (const [sel, type] of groups) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (seen.has(el) || el.closest(".hero, .case-hero, .menu-panel, .hidden")) continue;
+      seen.add(el);
+      el.classList.add("rv", type);
+      items.push(el);
+    }
+  }
+  /* затримка за порядком серед сусідів з анімацією */
+  for (const el of items) {
+    const sibs = [...el.parentElement.children].filter((c) => c.classList.contains("rv"));
+    el.style.setProperty("--d", Math.min(sibs.indexOf(el), 6) * 90 + "ms");
+  }
+  const pending = new Set(items);
+  const show = (el) => { el.classList.add("in"); pending.delete(el); io.unobserve(el); };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) show(e.target);
+  }, { rootMargin: "0px 0px -8% 0px" });
+  items.forEach((el) => io.observe(el));
+  /* запасний варіант: блоки, які проскочили швидкою прокруткою чи переходом за якорем */
+  const sweep = () => { for (const el of pending) if (el.getBoundingClientRect().top < innerHeight * 0.92) show(el); };
+
+  /* Шапка ховається при прокрутці вниз і повертається при прокрутці вгору */
+  const hdr = document.querySelector("[data-header]");
+  const hero = document.querySelector(".hero");
+  const heroLines = hero ? hero.querySelector(".hero-display") : null;
+  const card = hero ? hero.querySelector(".price-index") : null;
+  const footWord = document.querySelector(".footer-word");
+  let lastY = scrollY;
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const y = scrollY;
+    const max = Math.max(1, root.scrollHeight - innerHeight);
+    root.style.setProperty("--sp", Math.min(1, y / max).toFixed(4));
+    if (hdr) {
+      const down = y > lastY + 4;
+      const up = y < lastY - 4;
+      if (document.body.classList.contains("menu-open") || y < 240 || up) document.body.classList.remove("hdr-hidden");
+      else if (down) document.body.classList.add("hdr-hidden");
+    }
+    if (heroLines && y < innerHeight * 1.2) heroLines.style.setProperty("--hp", y.toFixed(1));
+    if (footWord) {
+      const r = footWord.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height + 120)));
+      footWord.style.setProperty("--fw", p.toFixed(3));
+    }
+    if (pending.size) sweep();
+    lastY = y;
+  };
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener("scroll", request, { passive: true });
+  addEventListener("resize", request);
+  frame();
+
+  if (!finePointer) return;
+
+  /* Картка цін у першому екрані трохи рухається за курсором */
+  if (hero && card) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      const mx = (e.clientX - r.left) / r.width - 0.5;
+      const my = (e.clientY - r.top) / r.height - 0.5;
+      card.style.translate = `${(mx * -18).toFixed(1)}px ${(my * -14).toFixed(1)}px`;
+    });
+    hero.addEventListener("pointerleave", () => { card.style.translate = ""; });
+  }
+
+  /* «Магнітні» головні кнопки */
+  document.querySelectorAll(".hero .actions .btn, .niche .actions .btn, .cta-band .btn, .quick-foot .btn").forEach((btn) => {
+    btn.classList.add("magnetic");
+    btn.addEventListener("pointermove", (e) => {
+      if (btn.disabled) return;
+      const r = btn.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) / r.width;
+      const y = (e.clientY - r.top - r.height / 2) / r.height;
+      btn.style.translate = `${(x * 10).toFixed(1)}px ${(y * 8).toFixed(1)}px`;
+    });
+    btn.addEventListener("pointerleave", () => { btn.style.translate = ""; });
+  });
+})();
