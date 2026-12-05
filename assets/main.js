@@ -224,7 +224,7 @@ document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new D
 
 /* =========================================================
    Анімації: поява блоків під час прокрутки, лінія прогресу,
-   шапка, що ховається, легкий паралакс і «магнітні» кнопки.
+   легкий паралакс і «магнітні» кнопки.
    Без JavaScript або з prefers-reduced-motion усе видно одразу.
    ========================================================= */
 (() => {
@@ -282,8 +282,7 @@ document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new D
   /* запасний варіант: блоки, які проскочили швидкою прокруткою чи переходом за якорем */
   const sweep = () => { for (const el of pending) if (el.getBoundingClientRect().top < innerHeight * 0.92) show(el); };
 
-  /* Шапка ховається при прокрутці вниз і повертається при прокрутці вгору */
-  const hdr = document.querySelector("[data-header]");
+  /* Паралакс і лінія прогресу */
   const hero = document.querySelector(".hero");
   const heroLines = hero ? hero.querySelector(".hero-display") : null;
   const card = hero ? hero.querySelector(".price-index") : null;
@@ -295,12 +294,6 @@ document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new D
     const y = scrollY;
     const max = Math.max(1, root.scrollHeight - innerHeight);
     root.style.setProperty("--sp", Math.min(1, y / max).toFixed(4));
-    if (hdr) {
-      const down = y > lastY + 4;
-      const up = y < lastY - 4;
-      if (document.body.classList.contains("menu-open") || y < 240 || up) document.body.classList.remove("hdr-hidden");
-      else if (down) document.body.classList.add("hdr-hidden");
-    }
     if (heroLines && y < innerHeight * 1.2) heroLines.style.setProperty("--hp", y.toFixed(1));
     if (footWord) {
       const r = footWord.getBoundingClientRect();
