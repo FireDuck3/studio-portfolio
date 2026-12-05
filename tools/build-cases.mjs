@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
 const SITE = new URL(config.siteUrl).origin;
-const V = "14"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
+const V = "15"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
 
 const CASES = [
   {
@@ -22,7 +22,7 @@ const CASES = [
     wordColor: "#c8a165",
     kind: "Лендинг з онлайн-записом",
     niche: "Барбершоп",
-    quizType: "landing",
+    quizType: "services", // онлайн-запис входить у пакет «Сайт послуг»
     lead: "Приклад преміального сайту для барбершопу, де клієнт за хвилину бачить послуги й ціни, обирає майстра та записується на зручний час.",
     task: "Створити сайт, який передає преміальний рівень закладу й прибирає зайві дзвінки: клієнт має сам дізнатися ціну, обрати майстра і записатися — з телефону, за кілька дотиків.",
     solution: "Темний стриманий дизайн із золотим акцентом і атмосферними фото, прайс у два стовпці, картки майстрів і запис у 4 кроки: послуга → майстер → дата і час → контакти. Зайняті та минулі слоти недоступні для вибору, щоб клієнт не натрапив на помилку.",
@@ -56,8 +56,8 @@ const CASES = [
     wordColor: "#6a3d20",
     kind: "Лендинг з меню та передзамовленням",
     niche: "Кав’ярня",
-    quizType: "landing",
-    lead: "Сайт кав'ярні, де гість переглядає меню, збирає замовлення й обирає час, коли забере напій без черги.",
+    quizType: "services", // меню-каталог і передзамовлення входять у пакет «Сайт послуг»
+    lead: "Сайт кав’ярні, де гість переглядає меню, збирає замовлення й обирає час, коли забере напій без черги.",
     task: "Показати меню так, щоб його було зручно гортати з телефону, і дати можливість зробити замовлення «з собою» заздалегідь — щоб зменшити черги в години пік.",
     solution: "Теплий світлий дизайн, меню з фото та фільтрами категорій, кошик зі зміною кількості та вибором часу видачі (крок 15 хвилин, з урахуванням графіка роботи). На мобільному кошик доступний з плаваючої кнопки.",
     features: [
@@ -76,7 +76,7 @@ const CASES = [
     ],
     stack: "HTML, CSS, JavaScript",
     time: "7–10 робочих днів",
-    fits: "Кав'ярні, пекарні, кондитерські",
+    fits: "Кав’ярні, пекарні, кондитерські",
   },
   {
     slug: "dental",
@@ -90,7 +90,7 @@ const CASES = [
     kind: "Сайт послуг з калькулятором і записом",
     niche: "Стоматологія",
     quizType: "services",
-    lead: "Сайт стоматології, що знімає головні страхи пацієнта: біль, невідома ціна, незрозуміло до кого йти.",
+    lead: "Сайт стоматології, що знімає головні страхи пацієнта: біль, невідому ціну й невизначеність, до якого лікаря йти.",
     task: "Побудувати довіру до клініки ще до першого візиту: показати послуги з цінами «від», лікарів, дати оцінити бюджет і записатися на безкоштовну консультацію.",
     solution: "Світлий «медичний» дизайн, блок гарантій на першому екрані, калькулятор орієнтовної вартості з кількістю зубів і коротка форма запису з вибором напряму та бажаної дати.",
     features: [
@@ -114,7 +114,7 @@ const CASES = [
 ];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-const icon = (id) => `<svg class="i"><use href="#${id}"/></svg>`;
+const icon = (id) => `<svg class="i" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
 
 function page(c, index) {
   const others = CASES.filter((x) => x.slug !== c.slug);
@@ -177,7 +177,7 @@ function page(c, index) {
     <ol>
       <li><a href="../index.html#works">Роботи</a></li>
       <li><a href="../index.html#services">Послуги й ціни</a></li>
-      <li><a href="../index.html#process">Як ми працюємо</a></li>
+      <li><a href="../index.html#process">Процес</a></li>
       <li><a href="../index.html#studio">Студія</a></li>
       <li><a href="../index.html#faq">Питання</a></li>
       <li><a href="../index.html#contact">Контакти</a></li>
@@ -212,10 +212,10 @@ function page(c, index) {
   </section>
 
   <div class="container">
-    <div class="stage" style="--tint:${c.tint};--word:${c.wordColor}" role="group" aria-label="Інтерактивне прев'ю демо-концепції">
+    <div class="stage" style="--tint:${c.tint};--word:${c.wordColor}" role="group" aria-label="Інтерактивне прев’ю демо-концепції">
       <span class="plate-word" aria-hidden="true">${esc(c.word)}</span>
       <div class="browser">
-        <div class="browser-bar"><i></i><i></i><i></i><span>${c.slug}.demo — інтерактивне прев'ю, можна гортати й натискати</span></div>
+        <div class="browser-bar"><i></i><i></i><i></i><span>${c.slug}.demo — інтерактивне прев’ю, можна гортати й натискати</span></div>
         <div class="frame"><iframe src="${demo}" width="1280" height="720" loading="lazy" title="Демо-концепція ${esc(c.title)}"></iframe></div>
       </div>
     </div>
@@ -279,7 +279,7 @@ ${c.process.map(([t, d], k) => `          <div><small>0${k + 1}</small><b>${esc(
     <div class="container">
       <div>
         <p class="eyebrow"><span>→</span>Потрібен схожий сайт?</p>
-        <h2 id="cta-title" class="sec-title" style="margin-top:20px">Покажемо, як він виглядатиме для вашої компанії</h2>
+        <h2 id="cta-title" class="sec-title">Покажемо, як він виглядатиме для вашої компанії</h2>
         <p>Розкажемо, скільки це коштуватиме саме для вас, — безкоштовно та без зобов’язань.</p>
       </div>
       <a href="${contact}" class="btn btn-light" data-track="cta_case_band">Обговорити проєкт ${icon("i-arrow")}</a>
@@ -312,7 +312,7 @@ ${others.map((o) => `        <article>
       <div class="footer-cols">
         <div><h4 class="mono">Зв’язок</h4><ul><li><a data-channel="telegram" href="https://t.me/avent_stydio" target="_blank" rel="noopener">Telegram: @avent_stydio</a></li><li><a data-channel="email" href="mailto:${esc(config.publicEmail)}">${esc(config.publicEmail)}</a></li><li>Пн–Пт, 10:00–19:00</li></ul></div>
         <div><h4 class="mono">Демо-концепції</h4><ul>${CASES.map((x) => `<li><a href="${x.slug}.html">${esc(x.title)}</a></li>`).join("")}</ul></div>
-        <div><h4 class="mono">Сайт</h4><ul><li><a href="../index.html#works">Роботи</a></li><li><a href="../index.html#services">Послуги й ціни</a></li><li><a href="../index.html#process">Як працюємо</a></li><li><a href="../index.html#terms">Умови</a></li><li><a href="../index.html#faq">Питання</a></li></ul></div>
+        <div><h4 class="mono">Сайт</h4><ul><li><a href="../index.html#works">Роботи</a></li><li><a href="../index.html#services">Послуги й ціни</a></li><li><a href="../index.html#process">Процес</a></li><li><a href="../index.html#terms">Умови</a></li><li><a href="../index.html#faq">Питання</a></li></ul></div>
       </div>
     </div>
     <div class="footer-bottom mono">

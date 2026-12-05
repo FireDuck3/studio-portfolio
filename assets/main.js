@@ -98,8 +98,10 @@ async function sendLead(form, label, extra) {
   if (document.querySelector("form[aria-busy=true]") || form.elements._honey.value) return;
   const error = form.querySelector(".quiz-error");
   const problem = contactProblem(form);
+  form.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
   if (problem) {
     error.textContent = problem[1];
+    problem[0].setAttribute("aria-invalid", "true");
     problem[0].focus();
     return;
   }
@@ -126,7 +128,7 @@ async function sendLead(form, label, extra) {
     if (!response.ok || ![true, "true"].includes(result.success) || /activat/i.test(result.message || "")) throw new Error("unconfirmed");
     quick.hidden = brief.hidden = true;
     done.classList.remove("hidden");
-    done.querySelector("[data-done-text]").textContent = "Сервіс прийняв заявку. Для узгодження зустрічі скористаємося вказаним контактом.";
+    done.querySelector("[data-done-text]").textContent = "Заявку надіслано. Ми зв’яжемося з вами за вказаним контактом у робочий час (Пн–Пт, 10:00–19:00).";
     done.focus();
     track("lead_submit", { form: form.id });
   } catch {
@@ -146,6 +148,10 @@ if (quick) {
     summary.textContent = "Обраний пакет — " + selectedPackage;
     quick.querySelector(".fields").before(summary);
   }
+  quick.addEventListener("input", () => {
+    quick.querySelector(".quiz-error").textContent = "";
+    quick.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
+  });
   quick.addEventListener("submit", event => {
     event.preventDefault();
     const submit = quick.querySelector("[type=submit]");
@@ -177,10 +183,15 @@ if (quiz) {
     const s = steps[i];
     if (s.querySelector('input[type="radio"]') && !s.querySelector('input[type="radio"]:checked')) return "Оберіть один варіант.";
     if (s.querySelector('input[type="checkbox"]') && !s.querySelector('input[type="checkbox"]:checked')) return "Оберіть хоча б одну функцію.";
-    for (const f of s.querySelectorAll("input[required]")) if (!f.value.trim()) return "Вкажіть ім'я та спосіб зв'язку.";
+    for (const f of s.querySelectorAll("input[required]")) if (!f.value.trim()) return "Вкажіть ім’я та спосіб зв’язку.";
     return "";
   }
-  function refresh() { next.disabled = !!problem(); }
+  /* Текст варіанта, який бачив відвідувач (без підпису <small> та іконки) */
+  function optionLabel(input) {
+    const span = input?.closest("label")?.querySelector("span");
+    if (!span) return "";
+    return [...span.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(" ").trim();
+  }
   function render() {
     steps.forEach((s, n) => s.classList.toggle("hidden", n !== i));
     bars.forEach((b, n) => b.classList.toggle("on", n <= i));
@@ -188,11 +199,11 @@ if (quiz) {
     back.classList.toggle("hidden", i === 0);
     nextLabel.textContent = i === steps.length - 1 ? "Надіслати заявку" : "Далі";
     err.textContent = "";
-    refresh();
   }
-  quiz.addEventListener("input", () => { err.textContent = ""; refresh(); });
-  quiz.addEventListener("change", refresh);
-  quiz.addEventListener("submit", event => { event.preventDefault(); if (!next.disabled) next.click(); });
+  /* «Далі» завжди активна: при натисканні без відповіді пояснюємо, чого бракує. */
+  quiz.addEventListener("input", () => { err.textContent = ""; });
+  quiz.addEventListener("change", () => { err.textContent = ""; });
+  quiz.addEventListener("submit", event => { event.preventDefault(); next.click(); });
   back.addEventListener("click", () => { i--; render(); });
 
   next.addEventListener("click", async () => {
@@ -200,9 +211,10 @@ if (quiz) {
     if (p) { err.textContent = p; return; }
     if (i < steps.length - 1) { i++; render(); steps[i].querySelector("input")?.focus(); return; }
 
-    const fd = new FormData(quiz);
     await sendLead(quiz, nextLabel, {
-      "Тип сайту": packageNames[fd.get("type")], "Функції": fd.getAll("features").join(", "), "Запуск": fd.get("when")
+      "Тип сайту": optionLabel(quiz.querySelector('input[name="type"]:checked')),
+      "Функції": [...quiz.querySelectorAll('input[name="features"]:checked')].map(optionLabel).join(", "),
+      "Запуск": optionLabel(quiz.querySelector('input[name="when"]:checked'))
     });
   });
   render();
