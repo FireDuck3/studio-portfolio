@@ -20,14 +20,22 @@ window.addEventListener("resize", scaleFrames);
 window.addEventListener("load", scaleFrames);
 scaleFrames();
 
-/* Повноекранне меню */
+/* Шапка: тонка лінія після початку прокрутки */
+const header = document.querySelector("[data-header]");
+if (header) {
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+/* Повноекранне меню (планшети й телефони) */
 const menuBtn = document.querySelector(".menu-btn");
 const menuPanel = document.querySelector(".menu-panel");
 function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
   menuBtn.setAttribute("aria-expanded", open);
   menuBtn.setAttribute("aria-label", open ? "Закрити меню" : "Відкрити меню");
-  for (const region of document.querySelectorAll("header, main, footer, .skip")) region.inert = open;
+  for (const region of document.querySelectorAll("header, main, footer, .skip, .m-cta")) region.inert = open;
   if (!open && menuPanel.contains(document.activeElement)) menuBtn.focus();
   menuPanel.inert = !open;
   menuPanel.setAttribute("aria-hidden", !open);
@@ -40,23 +48,30 @@ if (menuBtn && menuPanel) {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && document.body.classList.contains("menu-open")) { setMenu(false); menuBtn.focus(); }
   });
+  /* Якщо вікно розширили до десктопа з відкритим меню — закриваємо його. */
+  matchMedia("(min-width: 1081px)").addEventListener("change", (e) => {
+    if (e.matches && document.body.classList.contains("menu-open")) setMenu(false);
+  });
 }
 
-/* Акордеон «інструмент продажів» + зміна зображення */
-document.querySelectorAll("[data-acc]").forEach((acc) => {
-  const items = [...acc.querySelectorAll(".acc-item")];
-  const media = [...(acc.closest(".features-grid")?.querySelectorAll(".features-media .shot") || [])];
-  function open(n) {
-    items.forEach((it, k) => {
-      it.classList.toggle("on", k === n);
-      it.querySelector(".acc-btn").setAttribute("aria-expanded", k === n);
-    });
-    media.forEach((m, k) => m.classList.toggle("on", k === n));
-  }
-  items.forEach((item, index) => {
-    item.querySelector(".acc-btn").addEventListener("click", () => open(index));
-  });
-});
+/* Мобільна кнопка «Обговорити проєкт»: з'являється після першого екрана,
+   ховається біля форми та футера, щоб не перекривати поля. */
+const mobileCta = document.querySelector("[data-mcta]");
+const heroBlock = document.querySelector(".hero, .case-hero");
+const blockers = [...document.querySelectorAll("#contact, .site-footer, .cta-band")];
+if (mobileCta && heroBlock && "IntersectionObserver" in window) {
+  const state = new Map();
+  const update = () => {
+    const heroVisible = state.get(heroBlock) ?? true;
+    const blocked = blockers.some((b) => state.get(b));
+    mobileCta.classList.toggle("is-visible", !heroVisible && !blocked);
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => state.set(e.target, e.isIntersecting));
+    update();
+  }, { rootMargin: "0px 0px -10% 0px" });
+  [heroBlock, ...blockers].forEach((el) => io.observe(el));
+}
 
 /* Обидві форми використовують одну перевірку і один транспорт. */
 const quick = document.querySelector("#quick");
@@ -83,8 +98,10 @@ async function sendLead(form, label, extra) {
   if (document.querySelector("form[aria-busy=true]") || form.elements._honey.value) return;
   const error = form.querySelector(".quiz-error");
   const problem = contactProblem(form);
+  form.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
   if (problem) {
     error.textContent = problem[1];
+    problem[0].setAttribute("aria-invalid", "true");
     problem[0].focus();
     return;
   }
@@ -111,7 +128,7 @@ async function sendLead(form, label, extra) {
     if (!response.ok || ![true, "true"].includes(result.success) || /activat/i.test(result.message || "")) throw new Error("unconfirmed");
     quick.hidden = brief.hidden = true;
     done.classList.remove("hidden");
-    done.querySelector("[data-done-text]").textContent = "Сервіс прийняв заявку. Для узгодження зустрічі скористаємося вказаним контактом.";
+    done.querySelector("[data-done-text]").textContent = "Заявку надіслано. Ми зв’яжемося з вами за вказаним контактом у робочий час (Пн–Пт, 10:00–19:00).";
     done.focus();
     track("lead_submit", { form: form.id });
   } catch {
@@ -127,9 +144,14 @@ if (quick) {
   quick.querySelector("[type=submit]").disabled = false;
   if (selectedPackage) {
     const summary = document.createElement("p");
+    summary.className = "quick-package";
     summary.textContent = "Обраний пакет — " + selectedPackage;
-    quick.prepend(summary);
+    quick.querySelector(".fields").before(summary);
   }
+  quick.addEventListener("input", () => {
+    quick.querySelector(".quiz-error").textContent = "";
+    quick.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
+  });
   quick.addEventListener("submit", event => {
     event.preventDefault();
     const submit = quick.querySelector("[type=submit]");
@@ -161,10 +183,15 @@ if (quiz) {
     const s = steps[i];
     if (s.querySelector('input[type="radio"]') && !s.querySelector('input[type="radio"]:checked')) return "Оберіть один варіант.";
     if (s.querySelector('input[type="checkbox"]') && !s.querySelector('input[type="checkbox"]:checked')) return "Оберіть хоча б одну функцію.";
-    for (const f of s.querySelectorAll("input[required]")) if (!f.value.trim()) return "Вкажіть ім'я та спосіб зв'язку.";
+    for (const f of s.querySelectorAll("input[required]")) if (!f.value.trim()) return "Вкажіть ім’я та спосіб зв’язку.";
     return "";
   }
-  function refresh() { next.disabled = !!problem(); }
+  /* Текст варіанта, який бачив відвідувач (без підпису <small> та іконки) */
+  function optionLabel(input) {
+    const span = input?.closest("label")?.querySelector("span");
+    if (!span) return "";
+    return [...span.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join(" ").trim();
+  }
   function render() {
     steps.forEach((s, n) => s.classList.toggle("hidden", n !== i));
     bars.forEach((b, n) => b.classList.toggle("on", n <= i));
@@ -172,11 +199,11 @@ if (quiz) {
     back.classList.toggle("hidden", i === 0);
     nextLabel.textContent = i === steps.length - 1 ? "Надіслати заявку" : "Далі";
     err.textContent = "";
-    refresh();
   }
-  quiz.addEventListener("input", () => { err.textContent = ""; refresh(); });
-  quiz.addEventListener("change", refresh);
-  quiz.addEventListener("submit", event => { event.preventDefault(); if (!next.disabled) next.click(); });
+  /* «Далі» завжди активна: при натисканні без відповіді пояснюємо, чого бракує. */
+  quiz.addEventListener("input", () => { err.textContent = ""; });
+  quiz.addEventListener("change", () => { err.textContent = ""; });
+  quiz.addEventListener("submit", event => { event.preventDefault(); next.click(); });
   back.addEventListener("click", () => { i--; render(); });
 
   next.addEventListener("click", async () => {
@@ -184,9 +211,10 @@ if (quiz) {
     if (p) { err.textContent = p; return; }
     if (i < steps.length - 1) { i++; render(); steps[i].querySelector("input")?.focus(); return; }
 
-    const fd = new FormData(quiz);
     await sendLead(quiz, nextLabel, {
-      "Тип сайту": packageNames[fd.get("type")], "Функції": fd.getAll("features").join(", "), "Запуск": fd.get("when")
+      "Тип сайту": optionLabel(quiz.querySelector('input[name="type"]:checked')),
+      "Функції": [...quiz.querySelectorAll('input[name="features"]:checked')].map(optionLabel).join(", "),
+      "Запуск": optionLabel(quiz.querySelector('input[name="when"]:checked'))
     });
   });
   render();
