@@ -20,14 +20,22 @@ window.addEventListener("resize", scaleFrames);
 window.addEventListener("load", scaleFrames);
 scaleFrames();
 
-/* Повноекранне меню */
+/* Шапка: тонка лінія після початку прокрутки */
+const header = document.querySelector("[data-header]");
+if (header) {
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+/* Повноекранне меню (планшети й телефони) */
 const menuBtn = document.querySelector(".menu-btn");
 const menuPanel = document.querySelector(".menu-panel");
 function setMenu(open) {
   document.body.classList.toggle("menu-open", open);
   menuBtn.setAttribute("aria-expanded", open);
   menuBtn.setAttribute("aria-label", open ? "Закрити меню" : "Відкрити меню");
-  for (const region of document.querySelectorAll("header, main, footer, .skip")) region.inert = open;
+  for (const region of document.querySelectorAll("header, main, footer, .skip, .m-cta")) region.inert = open;
   if (!open && menuPanel.contains(document.activeElement)) menuBtn.focus();
   menuPanel.inert = !open;
   menuPanel.setAttribute("aria-hidden", !open);
@@ -40,23 +48,30 @@ if (menuBtn && menuPanel) {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && document.body.classList.contains("menu-open")) { setMenu(false); menuBtn.focus(); }
   });
+  /* Якщо вікно розширили до десктопа з відкритим меню — закриваємо його. */
+  matchMedia("(min-width: 1081px)").addEventListener("change", (e) => {
+    if (e.matches && document.body.classList.contains("menu-open")) setMenu(false);
+  });
 }
 
-/* Акордеон «інструмент продажів» + зміна зображення */
-document.querySelectorAll("[data-acc]").forEach((acc) => {
-  const items = [...acc.querySelectorAll(".acc-item")];
-  const media = [...(acc.closest(".features-grid")?.querySelectorAll(".features-media .shot") || [])];
-  function open(n) {
-    items.forEach((it, k) => {
-      it.classList.toggle("on", k === n);
-      it.querySelector(".acc-btn").setAttribute("aria-expanded", k === n);
-    });
-    media.forEach((m, k) => m.classList.toggle("on", k === n));
-  }
-  items.forEach((item, index) => {
-    item.querySelector(".acc-btn").addEventListener("click", () => open(index));
-  });
-});
+/* Мобільна кнопка «Обговорити проєкт»: з'являється після першого екрана,
+   ховається біля форми та футера, щоб не перекривати поля. */
+const mobileCta = document.querySelector("[data-mcta]");
+const heroBlock = document.querySelector(".hero, .case-hero");
+const blockers = [...document.querySelectorAll("#contact, .site-footer, .cta-band")];
+if (mobileCta && heroBlock && "IntersectionObserver" in window) {
+  const state = new Map();
+  const update = () => {
+    const heroVisible = state.get(heroBlock) ?? true;
+    const blocked = blockers.some((b) => state.get(b));
+    mobileCta.classList.toggle("is-visible", !heroVisible && !blocked);
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => state.set(e.target, e.isIntersecting));
+    update();
+  }, { rootMargin: "0px 0px -10% 0px" });
+  [heroBlock, ...blockers].forEach((el) => io.observe(el));
+}
 
 /* Обидві форми використовують одну перевірку і один транспорт. */
 const quick = document.querySelector("#quick");
@@ -127,8 +142,9 @@ if (quick) {
   quick.querySelector("[type=submit]").disabled = false;
   if (selectedPackage) {
     const summary = document.createElement("p");
+    summary.className = "quick-package";
     summary.textContent = "Обраний пакет — " + selectedPackage;
-    quick.prepend(summary);
+    quick.querySelector(".fields").before(summary);
   }
   quick.addEventListener("submit", event => {
     event.preventDefault();
