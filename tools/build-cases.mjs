@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
 const SITE = new URL(config.siteUrl).origin;
-const V = "16"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
+const V = "17"; // версія CSS/JS — збільшуйте після змін, щоб скинути кеш
 
 const CASES = [
   {
@@ -18,8 +18,8 @@ const CASES = [
     title: "Barber Concept",
     name: "Barber Concept",
     word: "barber",
-    tint: "#1a1612",
-    wordColor: "#c8a165",
+    tint: "#1b1b1b",
+    wordColor: "#3a3631",
     kind: "Лендинг з онлайн-записом",
     niche: "Барбершоп",
     quizType: "services", // онлайн-запис входить у пакет «Сайт послуг»
@@ -52,8 +52,8 @@ const CASES = [
     title: "Coffee Point",
     name: "Coffee Point",
     word: "coffee",
-    tint: "#e9dac6",
-    wordColor: "#6a3d20",
+    tint: "#1e1a16",
+    wordColor: "#4a3b2c",
     kind: "Лендинг з меню та передзамовленням",
     niche: "Кав’ярня",
     quizType: "services", // меню-каталог і передзамовлення входять у пакет «Сайт послуг»
@@ -85,8 +85,8 @@ const CASES = [
     title: "Smile Clinic",
     name: "Smile Clinic",
     word: "smile",
-    tint: "#cde6e5",
-    wordColor: "#0e8a8c",
+    tint: "#161a1c",
+    wordColor: "#2f3d41",
     kind: "Сайт послуг з калькулятором і записом",
     niche: "Стоматологія",
     quizType: "services",
@@ -136,11 +136,11 @@ function page(c, index) {
   <meta property="og:locale" content="uk_UA">
   <meta property="og:url" content="${SITE}/cases/${c.slug}.html">
   <meta property="og:image" content="${SITE}/assets/shots/${c.slug}-desktop.webp">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#090909">
   <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="../brand/favicon.ico"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png"><link rel="manifest" href="../brand/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../assets/styles.css?v=${V}">
 </head>
 <body>
@@ -153,7 +153,7 @@ function page(c, index) {
 <header class="site-header" data-header>
   <div class="container header-inner">
     <a href="../index.html" class="brand" aria-label="AVENT Studio — на головну">
-      <img class="brand-logo" src="../brand/logo-black.svg" alt="AVENT" width="112" height="30">
+      <img class="brand-logo" src="../brand/logo-white.svg" alt="AVENT" width="112" height="30">
       <span class="brand-sub">Web<br>development</span>
     </a>
     <nav class="main-nav" aria-label="Основна навігація">
@@ -278,7 +278,7 @@ ${c.process.map(([t, d], k) => `          <div><small>0${k + 1}</small><b>${esc(
   <section class="cta-band" aria-labelledby="cta-title">
     <div class="container">
       <div>
-        <p class="eyebrow"><span>→</span>Потрібен схожий сайт?</p>
+        <p class="eyebrow">Потрібен схожий сайт?</p>
         <h2 id="cta-title" class="sec-title">Покажемо, як він виглядатиме для вашої компанії</h2>
         <p>Розкажемо, скільки це коштуватиме саме для вас, — безкоштовно та без зобов’язань.</p>
       </div>
@@ -289,7 +289,7 @@ ${c.process.map(([t, d], k) => `          <div><small>0${k + 1}</small><b>${esc(
   <section aria-labelledby="next-title">
     <div class="container">
       <header class="sec-head">
-        <p class="eyebrow"><span>→</span>Ще концепції</p>
+        <p class="eyebrow">Ще концепції</p>
         <h2 id="next-title" class="sec-title">Інші демо-концепції</h2>
       </header>
       <div class="next-grid">
