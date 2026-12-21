@@ -121,12 +121,13 @@ async function sendLead(form, label, extra) {
       body: JSON.stringify({
         "Ім’я": form.elements.name.value.trim(), "Контакт": form.elements.contact.value.trim(),
         "Коментар": form.elements.comment.value.trim(), ...extra,
-        _subject: "Запит на консультацію з портфоліо", _template: "table", _honey: ""
+        _subject: form.dataset.subject || "Запит на консультацію з портфоліо", _template: "table", _honey: ""
       })
     });
     const result = await response.json();
     if (!response.ok || ![true, "true"].includes(result.success) || /activat/i.test(result.message || "")) throw new Error("unconfirmed");
-    quick.hidden = brief.hidden = true;
+    quick.hidden = true;
+    if (brief) brief.hidden = true;
     done.classList.remove("hidden");
     done.querySelector("[data-done-text]").textContent = "Заявку надіслано. Ми зв’яжемося з вами за вказаним контактом у робочий час (Пн–Пт, 10:00–19:00).";
     done.focus();
@@ -155,7 +156,14 @@ if (quick) {
   quick.addEventListener("submit", event => {
     event.preventDefault();
     const submit = quick.querySelector("[type=submit]");
-    sendLead(quick, submit, selectedPackage ? { "Тип сайту": selectedPackage } : {});
+    const extra = selectedPackage ? { "Тип сайту": selectedPackage } : {};
+    /* Сторінка акції: назва акції та мітка ?from=instagram у листі */
+    if (quick.dataset.promo) {
+      extra["Акція"] = quick.dataset.promo;
+      const from = new URLSearchParams(location.search).get("from") || "";
+      if (/^[a-z0-9_-]{1,32}$/i.test(from)) extra["Звідки"] = from;
+    }
+    sendLead(quick, submit, extra);
   });
 }
 
