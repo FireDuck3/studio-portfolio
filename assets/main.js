@@ -94,6 +94,27 @@ function contactProblem(form) {
   return null;
 }
 
+/* Прямі контакти під помилкою: ті самі кнопки, що й на сторінці акції (bezkoshtovno.html) */
+const directContacts = [
+  ["viber", "viber://chat?number=%2B380971741358", "Viber", "+380 97 174 13 58", '<path d="M20 15a2 2 0 01-2 2H8l-4 4V6a2 2 0 012-2h12a2 2 0 012 2z"/>'],
+  ["telegram", "https://t.me/avent_stydio", "Telegram", "@avent_stydio", '<path d="M21 4L3 11l6 2.5L18 7l-7 8.5 6 4.5z"/>'],
+  ["phone", "tel:+380971741358", "Подзвонити", "+380 97 174 13 58", '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v3a3 3 0 01-3 3A15 15 0 013 6a3 3 0 013-3z"/>']
+];
+function showDirect(form) {
+  if (form.querySelector(".direct")) return;
+  const box = document.createElement("div");
+  box.className = "direct";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Зв’язатися напряму");
+  box.innerHTML = directContacts.map(([key, href, name, value, icon]) =>
+    `<a href="${href}"${key === "telegram" ? ' target="_blank" rel="noopener"' : ""} data-direct="${key}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icon}</svg><span><b>${name}</b><small>${value}</small></span></a>`).join("");
+  box.addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (link) track("lead_error_" + link.dataset.direct);
+  });
+  form.querySelector(".quiz-error").after(box);
+}
+
 async function sendLead(form, label, extra) {
   if (document.querySelector("form[aria-busy=true]") || form.elements._honey.value) return;
   const error = form.querySelector(".quiz-error");
@@ -112,6 +133,7 @@ async function sendLead(form, label, extra) {
   controls.forEach(control => { control.disabled = true; });
   label.textContent = "Надсилаємо…";
   error.textContent = "";
+  form.querySelector(".direct")?.remove();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -133,7 +155,8 @@ async function sendLead(form, label, extra) {
     done.focus();
     track("lead_submit", { form: form.id });
   } catch {
-    error.textContent = "Надсилання не підтверджено. Ваші дані залишилися у формі. Спробуйте ще раз або напишіть у Telegram чи на пошту студії.";
+    error.textContent = "Не вдалося підтвердити надсилання. Напишіть або подзвоніть нам напряму:";
+    showDirect(form);
   } finally {
     clearTimeout(timer);
     form.removeAttribute("aria-busy");
