@@ -84,6 +84,8 @@ const selectedPackage = Object.hasOwn(packageNames, packageKey) ? packageNames[p
 function contactProblem(form) {
   const { name, contact } = form.elements;
   if (!name.value.trim()) return [name, "Вкажіть, як до вас звертатися."];
+  const city = form.elements.city;
+  if (city && !city.value.trim()) return [city, "Вкажіть місто."];
   const value = contact.value.trim();
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
   const telegram = /^(?:@|https?:\/\/t\.me\/)[a-z0-9_]{5,32}\/?$/i;
@@ -182,9 +184,14 @@ if (quick) {
     const extra = selectedPackage ? { "Тип сайту": selectedPackage } : {};
     /* Сторінка акції: назва акції та мітка ?from=instagram у листі */
     if (quick.dataset.promo) {
-      extra["Акція"] = quick.dataset.promo;
+      extra[quick.dataset.promoKey || "Акція"] = quick.dataset.promo;
+      if (quick.elements.city) extra["Місто"] = quick.elements.city.value.trim();
       const from = new URLSearchParams(location.search).get("from") || "";
       if (/^[a-z0-9_-]{1,32}$/i.test(from)) extra["Звідки"] = from;
+      else if (quick.elements.city) {   /* сторінка для майстерень: без мітки беремо сайт, з якого прийшли */
+        let host = ""; try { host = new URL(document.referrer).hostname; } catch {}
+        extra["Звідки"] = host && host !== location.hostname ? host : "без мітки";
+      }
     }
     sendLead(quick, submit, extra);
   });
