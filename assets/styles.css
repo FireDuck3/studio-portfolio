@@ -648,6 +648,8 @@ details[open] > summary .n { color: var(--accent); }
 .direct .i { flex: none; width: 32px; height: 32px; }
 .direct b { display: block; font-size: 1.375rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .direct small { display: block; margin-top: 4px; font-size: .94rem; font-weight: 600; white-space: nowrap; }
+.direct-side { grid-column: 7 / 13; grid-template-columns: 1fr; }
+@media (max-width: 1000px) { .direct-side { grid-column: 1 / -1; } }
 .quiz .direct { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
 .quiz .direct a { min-height: 72px; padding: 12px 20px; }
 .quiz .direct b { font-size: 1.125rem; }
