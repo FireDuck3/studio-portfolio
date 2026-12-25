@@ -253,6 +253,9 @@ a.case-plate:hover .plate-phone { transform: translateY(-14px); }
 .case-num { color: var(--muted); margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .tag-demo { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(197, 138, 82, .5); color: var(--accent); font-size: .66rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.4; vertical-align: 1px; }
 .tag-client { background: var(--accent); border-color: var(--accent); color: #101113; }
+.case-quote { margin: 0; padding-left: 18px; border-left: 2px solid var(--accent); }
+.case-quote blockquote { margin: 0; font-size: 1rem; line-height: 1.55; }
+.case-quote figcaption { margin-top: 12px; color: var(--muted); font-size: .9rem; }
 .case-info h3 { font-size: clamp(1.75rem, 2.6vw, 2.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
 .case-info h3 a { text-decoration: none; }
 .case-info h3 a:hover { color: var(--accent); }
