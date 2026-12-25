@@ -410,6 +410,7 @@ a.case-plate:hover .plate-phone { transform: translateY(-14px); }
 .studio-support b { color: var(--text); font-weight: 700; }
 .stack { margin-top: clamp(56px, 6vw, 88px); padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); }
 @media (max-width: 900px) { .studio-about, .studio-team { grid-column: 1 / -1; } }
+.team-one { grid-template-columns: 1fr; }
 @media (max-width: 560px) { .team { grid-template-columns: 1fr; } }
 
 /* ---------- FAQ ---------- */
@@ -666,7 +667,7 @@ details[open] > summary .n { color: var(--accent); }
 .promo-bar .go { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 @media (max-width: 640px) { .promo-bar .go span { display: none; } }
 
-/* ---------- Сторінка акції (bezkoshtovno.html) ---------- */
+/* ---------- Сторінка пропозиції (zhyva-ideia.html) ---------- */
 .promo-contact { row-gap: 40px; }
 .promo-contact .contact-intro, .promo-contact .direct { grid-column: 1 / -1; }
 .promo-contact .contact-intro .lead { margin-bottom: 0; }

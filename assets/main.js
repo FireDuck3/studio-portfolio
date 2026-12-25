@@ -96,7 +96,7 @@ function contactProblem(form) {
   return null;
 }
 
-/* Прямі контакти під помилкою: ті самі кнопки, що й на сторінці акції (bezkoshtovno.html) */
+/* Прямі контакти під помилкою: ті самі кнопки, що й на сторінці акції (zhyva-ideia.html) */
 const directContacts = [
   ["viber", "viber://chat?number=%2B380971741358", "Viber", "+380 97 174 13 58", '<path d="M20 15a2 2 0 01-2 2H8l-4 4V6a2 2 0 012-2h12a2 2 0 012 2z"/>'],
   ["telegram", "https://t.me/avent_stydio", "Telegram", "@avent_stydio", '<path d="M21 4L3 11l6 2.5L18 7l-7 8.5 6 4.5z"/>'],

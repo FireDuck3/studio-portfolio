@@ -365,7 +365,7 @@ mkdirSync(join(ROOT, "cases"), { recursive: true });
 CASES.forEach((c, i) => writeFileSync(join(ROOT, "cases", `${c.slug}.html`), applySettings(page(c, i))));
 
 // sitemap.xml
-const urls = ["/", ...CASES.map((c) => `/cases/${c.slug}.html`)];
+const urls = ["/", "/zhyva-ideia", ...CASES.map((c) => `/cases/${c.slug}.html`)];
 writeFileSync(
   join(ROOT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
