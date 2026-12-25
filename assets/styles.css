@@ -688,14 +688,20 @@ details[open] > summary .n { color: var(--accent); }
 .promo-works article:first-child .case-plate { flex: 1; aspect-ratio: auto; }
 .promo-works article:not(:first-child) .plate-word { font-size: clamp(2.6rem, 5vw, 4.6rem); }
 .steps-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.steps-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.promo-works-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.promo-works-2 article:first-child { grid-row: auto; }
+.promo-works-2 .case-plate, .promo-works-2 article:first-child .case-plate { flex: none; aspect-ratio: 4 / 3; }
+.promo-works-2 .plate-word { font-size: clamp(2.6rem, 5vw, 4.6rem); }
 .promo-footer { padding: 0; }
 .promo-footer .footer-bottom { border-top: 0; }
 @media (max-width: 900px) {
   .deal, .promo-works { grid-template-columns: minmax(0, 1fr); }
   .promo-works article:first-child .case-plate { flex: none; aspect-ratio: 4 / 3; }
+  .promo-works-2 { grid-template-columns: minmax(0, 1fr); }
   .steps-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 640px) { .steps-4 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .steps-4, .steps-3 { grid-template-columns: 1fr; } }
 
 /* =========================================================
    Анімації (клас .motion додає main.js, якщо рух не вимкнено)
