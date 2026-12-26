@@ -17,10 +17,26 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#090909">
   <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="/brand/favicon.ico"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png"><link rel="manifest" href="/brand/site.webmanifest">
+  <script>
+    /* Поява тексту не почалась за 1 секунду або застрягла посередині: показуємо текст одразу (клас .still у styles.css) */
+    (function () {
+      function still() { document.documentElement.classList.add("still"); }
+      setTimeout(function () {
+        var el = document.querySelector(".reveal"), s = el && getComputedStyle(el);
+        if (!s || s.animationName !== "rise" || !(s.opacity > 0)) still();
+      }, 1000);
+      setTimeout(function () {
+        var all = document.querySelectorAll(".reveal");
+        for (var i = 0; i < all.length; i++) if (getComputedStyle(all[i]).opacity < 1) return still();
+      }, 2700);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/styles.css?v=26">
+  <!-- шрифт не тримає текст: поки він вантажиться, видно системний -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="/assets/styles.css?v=27">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -173,6 +189,6 @@
 
 <div class="m-cta" data-mcta><a class="btn btn-block" href="#contact" data-track="en_mobile_bar">Message me <svg class="i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></div>
 
-<script src="/assets/main.js?v=20" defer></script>
+<script src="/assets/main.js?v=27" defer></script>
 </body>
 </html>

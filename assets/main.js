@@ -311,14 +311,30 @@ document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new D
     const sibs = [...el.parentElement.children].filter((c) => c.classList.contains("rv"));
     el.style.setProperty("--d", Math.min(sibs.indexOf(el), 6) * 90 + "ms");
   }
-  const pending = new Set(items);
-  const show = (el) => { el.classList.add("in"); pending.delete(el); io.unobserve(el); };
+  /* Блок видно завжди. Ховаємо його лише в мить, коли він заходить на екран знизу, і одразу граємо появу.
+     Блоки, які вже на екрані або проскочили швидкою прокруткою чи якорем, просто лишаються видимими. */
+  const play = (els) => {
+    els.forEach((el) => el.classList.add("pre"));
+    void root.offsetWidth;
+    els.forEach((el) => { el.classList.remove("pre"); el.classList.add("in"); });
+    /* анімація не почалась за 1 секунду: показуємо текст одразу й далі не анімуємо */
+    setTimeout(() => {
+      const stuck = (el) => el.getAnimations && el.getAnimations({ subtree: true }).some((a) => !(a.currentTime > 0));
+      if (els.some(stuck)) root.classList.add("still");
+    }, 1000);
+  };
   const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) show(e.target);
-  }, { rootMargin: "0px 0px -8% 0px" });
-  items.forEach((el) => io.observe(el));
-  /* запасний варіант: блоки, які проскочили швидкою прокруткою чи переходом за якорем */
-  const sweep = () => { for (const el of pending) if (el.getBoundingClientRect().top < innerHeight * 0.92) show(el); };
+    const fresh = [];
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      if (!root.classList.contains("still") && e.boundingClientRect.top > innerHeight * 0.7) fresh.push(e.target);
+      else e.target.classList.add("in");
+    }
+    if (fresh.length) play(fresh);
+  }, { rootMargin: "0px 0px 40px 0px" });
+  const tops = items.map((el) => el.getBoundingClientRect().top);
+  items.forEach((el, i) => (tops[i] < innerHeight ? el.classList.add("in") : io.observe(el)));
 
   /* Паралакс і лінія прогресу */
   const hero = document.querySelector(".hero");
@@ -338,7 +354,6 @@ document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new D
       const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height + 120)));
       footWord.style.setProperty("--fw", p.toFixed(3));
     }
-    if (pending.size) sweep();
     lastY = y;
   };
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
